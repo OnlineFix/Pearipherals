@@ -38,7 +38,7 @@ jobs:
       - name: Install the same hash-locked build dependencies
         run: python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes -r requirements-build.txt
 
-      - name: Fetch the blocked file and the public v1.2.1 file
+      - name: Fetch the blocked file
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,161 +48,38 @@ jobs:
           $hash = (Get-FileHash sample/Pearipherals.exe -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:EXPECTED_SHA256) { throw "Unexpected file: $hash" }
           "Same file as the build log: $hash"
-          gh release download v1.2.1-unsigned --repo $env:GITHUB_REPOSITORY --pattern 'Pearipherals-1.2.1-unsigned.exe' --dir public
-          if ($LASTEXITCODE -ne 0) { throw 'Could not download v1.2.1' }
 
-      # Every item in the file is compared with an independent copy: the
-      # repository source, the Python installation, or the hash-locked packages.
-      # Nothing from the sample is executed.
-      - name: Compare everything inside the file with its official source
+      # Run 51702518600 matched 1,358 of 1,402 items to official copies. This
+      # checks the rest: Windows runtime files, and one part of the launcher.
+      - name: Extract the unmatched files and compare the launcher bytes
         shell: python
         run: |
-          import collections, hashlib, io, json, marshal, os, pathlib, sys, zipfile
-          import pefile, PyInstaller
+          import pathlib, pefile, PyInstaller
           from PyInstaller.archive.readers import CArchiveReader
-
           exe = "sample/Pearipherals.exe"
-          repo = pathlib.Path(".")
-          stdlib = pathlib.Path(sys.base_prefix) / "Lib"
-          site = stdlib / "site-packages"
-          pyi = pathlib.Path(PyInstaller.__file__).parent
-          digest = lambda data: hashlib.sha256(data).hexdigest()
-          ok, bad = collections.Counter(), []
-
-          known = collections.defaultdict(set)
-          for root in (pathlib.Path(sys.base_prefix), pathlib.Path(os.environ["SystemRoot"]) / "System32"):
-              walker = root.rglob("*") if root != pathlib.Path(os.environ["SystemRoot"]) / "System32" else root.glob("*.dll")
-              for path in walker:
-                  try:
-                      if path.is_file():
-                          known[path.name.lower()].add(path)
-                  except OSError:
-                      pass
-
-          def is_known(name, data):
-              for path in known.get(pathlib.PurePath(name.replace("\\", "/")).name.lower(), ()):
-                  try:
-                      if path.stat().st_size == len(data) and digest(path.read_bytes()) == digest(data):
-                          return path
-                  except OSError:
-                      pass
-              return None
-
-          def load_code(data):
-              for start in (0, 16):
-                  try:
-                      value = marshal.loads(data[start:])
-                      if hasattr(value, "co_code"):
-                          return value
-                  except (ValueError, EOFError, TypeError):
-                      pass
-              return None
-
-          rthooks = [p for base in (pyi, site / "_pyinstaller_hooks_contrib") for p in base.rglob("*.py")
-                     if "rthooks" in p.parts or "loader" in p.parts]
-
-          def sources(name):
-              rel = name.replace(".", "/")
-              for base in (repo, stdlib, site):
-                  for candidate in (base / f"{rel}.py", base / rel / "__init__.py"):
-                      if candidate.is_file():
-                          yield candidate
-              for path in rthooks:
-                  if path.stem == name:
-                      yield path
-
-          def check_code(kind, name, code):
-              for path in sources(name):
-                  if compile(path.read_bytes(), str(path), "exec", dont_inherit=True, optimize=0) == code:
-                      ok[kind] += 1
-                      return
-              bad.append((kind, name, [str(p) for p in sources(name)]))
-
+          out = pathlib.Path("unmatched"); out.mkdir()
           archive = CArchiveReader(exe)
-          for name, entry in archive.toc.items():
-              kind = entry[-1]
-              if kind == "o":
-                  print("bootloader option:", name)
-                  continue
-              if kind in "zZ":
-                  pyz = archive.open_embedded_archive(name)
-                  for module, item in pyz.toc.items():
-                      code = pyz.extract(module)
-                      if code is None or not hasattr(code, "co_code"):
-                          print("no code (namespace package or data):", module, item)
-                          continue
-                      check_code("python module", module, code)
-                  continue
-              data = archive.extract(name)
-              if kind in "smM":
-                  code = load_code(data)
-                  check_code("startup script", name, code) if code else bad.append(("startup script", name, "unreadable"))
-                  if name == "pearipherals":
-                      print("main program compared with repository source")
-              elif name == "base_library.zip":
-                  with zipfile.ZipFile(io.BytesIO(data)) as base:
-                      for member in base.namelist():
-                          module = member[:-4].replace("/", ".")
-                          module = module[:-9] if module.endswith(".__init__") else module
-                          check_code("base library module", module, load_code(base.read(member)))
-              elif name == "pearipherals-build.json":
-                  print("build manifest:", json.loads(data))
-                  ok["build manifest"] += 1
-              else:
-                  path = is_known(name, data)
-                  if path:
-                      ok["binary or data file"] += 1
-                  else:
-                      bad.append(("binary or data file", name, digest(data)))
+          for name in archive.toc:
+              base = name.lower()
+              if base.startswith("api-ms-win-") or base == "ucrtbase.dll":
+                  (out / pathlib.PurePath(name).name).write_bytes(archive.extract(name))
+          print("extracted", len(list(out.iterdir())))
+          ours = pefile.PE(exe)
+          official = pefile.PE(str(pathlib.Path(PyInstaller.__file__).parent / "bootloader" / "Windows-64bit-intel" / "runw.exe"))
+          pick = lambda pe: next(s for s in pe.sections if s.Name.startswith(b".rdata"))
+          a, b = pick(ours), pick(official)
+          x, y = a.get_data(), b.get_data()
+          print("rdata sizes", len(x), len(y))
+          print("different bytes at", [hex(a.VirtualAddress + i) for i in range(min(len(x), len(y))) if x[i] != y[i]])
+          for label, pe in (("ours", ours), ("official", official)):
+              print(label, "header time", hex(pe.FILE_HEADER.TimeDateStamp))
+              for d in getattr(pe, "DIRECTORY_ENTRY_DEBUG", []):
+                  print("  debug entry at", hex(pe.get_rva_from_offset(d.struct.get_file_offset())), "timestamp field at +4 =", hex(d.struct.TimeDateStamp))
 
-          sample = pefile.PE(exe)
-          stub = pefile.PE(str(pyi / "bootloader" / "Windows-64bit-intel" / "runw.exe"))
-          official = {s.Name: s.get_data() for s in stub.sections}
-          for section in sample.sections:
-              label = section.Name.rstrip(b"\0").decode()
-              if section.get_data() == official.get(section.Name):
-                  ok["launcher section"] += 1
-              elif label == ".rsrc":
-                  print("launcher .rsrc differs as expected (our icon and version details)")
-              else:
-                  bad.append(("launcher section", label, digest(section.get_data())))
-          overlay = sample.get_overlay_data_start_offset()
-          print("archive starts at", getattr(archive, "_start_offset", None), "- launcher ends at", overlay)
-
-          print("\nMATCHED:", dict(ok), "total", sum(ok.values()))
-          print("NOT MATCHED:", len(bad))
-          for item in bad:
-              print("  ", item)
-
-      - name: Scan with Microsoft Defender on this machine
-        if: always()
-        continue-on-error: true
+      - name: Check who signed the unmatched Windows files
         shell: pwsh
         run: |
-          Get-MpComputerStatus | Select-Object AMRunningMode,AntivirusEnabled,AntivirusSignatureVersion | Format-List
-          Get-MpPreference | Select-Object MAPSReporting,CloudBlockLevel | Format-List
-          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
-          & $mp -SignatureUpdate
-          Compress-Archive sample/Pearipherals.exe sample-plain.zip
-          foreach ($file in 'sample/Pearipherals.exe', 'sample-plain.zip', 'public/Pearipherals-1.2.1-unsigned.exe') {
-            "=== $file"
-            & $mp -Scan -ScanType 3 -File (Resolve-Path $file).Path -DisableRemediation
-            "exit code $LASTEXITCODE (0 = nothing found, 2 = something found)"
-          }
-          exit 0
-
-      # Microsoft's page: "Use the password "infected" to encrypt ZIP or RAR archives."
-      - name: Pack the file for Microsoft's submission page
-        shell: pwsh
-        run: |
-          7z a -tzip -pinfected Pearipherals-1.2.2-for-microsoft.zip ./sample/Pearipherals.exe
-          if ($LASTEXITCODE -ne 0) { throw 'Packing failed' }
-          Get-FileHash Pearipherals-1.2.2-for-microsoft.zip -Algorithm SHA256 | Format-List
-
-      - name: Upload the packed file
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: Pearipherals-1.2.2-for-microsoft-review
-          path: Pearipherals-1.2.2-for-microsoft.zip
-          if-no-files-found: error
-          retention-days: 7
+          Get-ChildItem unmatched | ForEach-Object {
+            $s = Get-AuthenticodeSignature $_.FullName
+            [pscustomobject]@{ Status = $s.Status; Signer = $s.SignerCertificate.Subject }
+          } | Group-Object Status, Signer | ForEach-Object { "SIGNED $($_.Count) x $($_.Name)" }
