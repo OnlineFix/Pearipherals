@@ -18,7 +18,7 @@ body:
     attributes:
       label: Pearipherals version
       description: Copy the version from About / status or the GitHub release name.
-      placeholder: "1.2.1 unsigned beta"
+      placeholder: "1.2.2 unsigned beta"
     validations:
       required: true
 

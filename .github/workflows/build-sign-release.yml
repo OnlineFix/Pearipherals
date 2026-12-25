@@ -6,7 +6,7 @@ on:
       version:
         description: Release version (MAJOR.MINOR.PATCH)
         required: true
-        default: 1.2.1
+        default: 1.2.2
       submit_for_signing:
         description: Submit this manual build to SignPath
         required: true

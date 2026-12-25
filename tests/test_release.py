@@ -28,7 +28,7 @@ PRIVACY_POLICY = ROOT / "PRIVACY.md"
 README = ROOT / "README.md"
 WEBSITE = ROOT / "docs" / "index.html"
 COMPATIBILITY_REPORT_FORM = ISSUE_TEMPLATE_DIR / "compatibility_report.yml"
-TARGET_RELEASE_VERSION = "1.2.1"
+TARGET_RELEASE_VERSION = "1.2.2"
 SPEC = importlib.util.spec_from_file_location("write_version_info", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -527,6 +527,14 @@ class FirstImpressionTests(unittest.TestCase):
 
         self.assertEqual(1, len(site_links))
         self.assertEqual(site_links, readme_links)
+        self.assertEqual(
+            {
+                "https://github.com/OnlineFix/Pearipherals/releases/download/"
+                f"v{TARGET_RELEASE_VERSION}-unsigned/"
+                f"Pearipherals-{TARGET_RELEASE_VERSION}-unsigned.exe"
+            },
+            site_links,
+        )
 
     def test_first_screen_has_a_download_button_and_a_picture(self):
         self.assertRegex(self.first_screen, r'<a class="button" href="[^"]+\.exe">')

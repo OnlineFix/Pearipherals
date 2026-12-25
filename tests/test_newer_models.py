@@ -288,7 +288,7 @@ class NewerModelDocumentationTests(unittest.TestCase):
             answer = text.split("are usb-c models, wired usb", 1)[1][:1400]
             with self.subTest(page=page):
                 self.assertIn("experimental", answer)
-                self.assertIn("not in the v1.2.1 download", answer)
+                self.assertIn("since v1.2.2", answer)
                 self.assertIn("has not been tested", answer)
 
     def test_privacy_policy_discloses_the_model_name(self):
