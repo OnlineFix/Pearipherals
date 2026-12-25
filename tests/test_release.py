@@ -28,7 +28,7 @@ PRIVACY_POLICY = ROOT / "PRIVACY.md"
 README = ROOT / "README.md"
 WEBSITE = ROOT / "docs" / "index.html"
 COMPATIBILITY_REPORT_FORM = ISSUE_TEMPLATE_DIR / "compatibility_report.yml"
-TARGET_RELEASE_VERSION = "1.2.1"
+TARGET_RELEASE_VERSION = "1.2.2"
 SPEC = importlib.util.spec_from_file_location("write_version_info", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -527,6 +527,14 @@ class FirstImpressionTests(unittest.TestCase):
 
         self.assertEqual(1, len(site_links))
         self.assertEqual(site_links, readme_links)
+        self.assertEqual(
+            {
+                "https://github.com/OnlineFix/Pearipherals/releases/download/"
+                f"v{TARGET_RELEASE_VERSION}-unsigned/"
+                f"Pearipherals-{TARGET_RELEASE_VERSION}-unsigned.exe"
+            },
+            site_links,
+        )
 
     def test_first_screen_has_a_download_button_and_a_picture(self):
         self.assertRegex(self.first_screen, r'<a class="button" href="[^"]+\.exe">')
@@ -633,6 +641,29 @@ class PackagingGateTests(unittest.TestCase):
         manifest_at = workflow.index("scripts/write_build_manifest.py")
         pyinstaller_at = workflow.index("pyinstaller")
         self.assertLess(manifest_at, pyinstaller_at)
+
+    def test_unsigned_build_is_checked_against_policy_before_upload(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        checks = workflow.split("- name: Verify unsigned executable policy", 1)
+        self.assertEqual(2, len(checks), "missing unsigned policy check")
+        built, rest = checks
+        self.assertIn("- name: Build unsigned Windows executable", built)
+        step, uploads = rest.split("- name: Upload clearly labeled unsigned", 1)
+
+        for required in (
+            "Get-AuthenticodeSignature",
+            "'NotSigned'",
+            "PE certificate table is not empty",
+            "$info.ProductVersion -ne $env:PEARIPHERALS_VERSION",
+            "$info.FileVersion -ne $env:PEARIPHERALS_VERSION",
+            "pearipherals-build.json",
+            "GITHUB_SHA",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, step)
+        # A tag or signed build must pass the same check: never conditional.
+        self.assertNotRegex(step, r"(?m)^\s+(?:if|continue-on-error):")
+        self.assertIn("path: dist/Pearipherals.exe", uploads)
 
     def test_frozen_build_bundles_the_manifest_as_one_file_data(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")

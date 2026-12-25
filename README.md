@@ -3,11 +3,11 @@
 **Mac function keys, three-finger gestures and battery alerts for your Apple
 keyboard and trackpad on Windows. Free, open source, no account.**
 
-## Try the v1.2.1 unsigned beta
+## Try the v1.2.2 unsigned beta
 
-### [⬇ Download Pearipherals for Windows](https://github.com/OnlineFix/Pearipherals/releases/download/v1.2.1-unsigned/Pearipherals-1.2.1-unsigned.exe)
+### [⬇ Download Pearipherals for Windows](https://github.com/OnlineFix/Pearipherals/releases/download/v1.2.2-unsigned/Pearipherals-1.2.2-unsigned.exe)
 
-v1.2.1 unsigned EXE, 19 MB · [Release notes and SHA-256 checksum](https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned)
+v1.2.2 unsigned EXE, 19 MB · [Release notes and SHA-256 checksum](https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.2-unsigned)
 
 > **Unsigned beta:** Windows cannot verify the publisher. SmartScreen may warn;
 > Smart App Control may block it without a per-app bypass. Do not disable
@@ -132,16 +132,16 @@ trackpad driver.
 |---|---|
 | Magic Keyboard (Lightning, 2015) | Supported |
 | Magic Trackpad 2 (Lightning) | Supported |
-| Magic Keyboard with Numeric Keypad (Lightning, 2017) | Experimental, next beta |
-| Magic Keyboard, with or without Touch ID (Lightning, 2021) | Experimental, next beta |
-| Magic Keyboard, with or without Touch ID (USB-C, 2024) | Experimental, next beta |
-| Magic Trackpad (USB-C, 2024) | Experimental, next beta |
+| Magic Keyboard with Numeric Keypad (Lightning, 2017) | Experimental, since v1.2.2 |
+| Magic Keyboard, with or without Touch ID (Lightning, 2021) | Experimental, since v1.2.2 |
+| Magic Keyboard, with or without Touch ID (USB-C, 2024) | Experimental, since v1.2.2 |
+| Magic Trackpad (USB-C, 2024) | Experimental, since v1.2.2 |
 
 **Experimental** means the app recognises the model from published device
-information, but nobody on the project owns one to test. These models are not in
-the v1.2.1 download. When the next beta sees one, the tray menu shows **Your
-Apple device is new here: tell us if it works…**, which opens the compatibility
-report form. Nothing is sent unless you fill in the form yourself.
+information, but nobody on the project owns one to test. When Pearipherals sees
+one, the tray menu shows **Your Apple device is new here: tell us if it works…**,
+which opens the compatibility report form. Nothing is sent unless you fill in the
+form yourself.
 
 Model recognition affects battery levels and trackpad gestures only. The Mac
 function row does not depend on it: Pearipherals handles F1-F12 from any
@@ -150,9 +150,9 @@ connected keyboard.
 ## Download and quick start
 
 1. For Magic Trackpad 2, install the mac-precision-touchpad driver.
-2. Read the [v1.2.1 unsigned beta release notes](https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned)
+2. Read the [v1.2.2 unsigned beta release notes](https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.2-unsigned)
    for security warnings, checksums, and update/rollback instructions, then use
-   the [beta download above](#try-the-v121-unsigned-beta).
+   the [beta download above](#try-the-v122-unsigned-beta).
 3. Put it anywhere you control, such as `C:\Tools\Pearipherals`.
 4. Run it. Pearipherals enables autostart and applies the touchpad settings its
    gestures need on first launch, then shows a notification explaining what
@@ -254,7 +254,7 @@ delete the old MagicSuite EXE.
    3-finger gesture to **Off**, then use **Touchpad settings** →
    **Restore original Windows settings**.
 2. Select **Quit**.
-3. Delete the EXE (`Pearipherals-1.2.1-unsigned.exe` for this beta, or
+3. Delete the EXE (`Pearipherals-1.2.2-unsigned.exe` for this beta, or
    `Pearipherals.exe`) and its adjacent runtime files, if present:
    `pearipherals.json`, `pearipherals.err.log`, and
    `pearipherals-diagnostics.json`.
@@ -270,7 +270,7 @@ The separately installed trackpad driver is not removed by deleting Pearipherals
 ```bat
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-set PEARIPHERALS_VERSION=1.2.1
+set PEARIPHERALS_VERSION=1.2.2
 build.bat
 ```
 
@@ -341,7 +341,7 @@ No. It is a companion utility and does not bundle or replace mac-precision-touch
 
 ### Are USB-C models, wired USB and Windows on ARM supported?
 
-Newer models are experimental. The code now recognises the USB-C (2024) Magic Trackpad and the 2017, 2021 and USB-C (2024) Magic Keyboards over Bluetooth, but this is not in the v1.2.1 download; it will be in the next beta. It is based on published device information and has not been tested on those models by the project, so battery readings or gestures may not work yet. If you own one, [tell us what happened](https://github.com/OnlineFix/Pearipherals/issues/new?template=compatibility_report.yml), working or not. The USB-C trackpad also needs a Windows touchpad driver that supports it: mac-precision-touchpad dates from 2021, before that trackpad existed, and we have not confirmed that it works. Wired USB input and Windows on ARM are not claimed as validated.
+Newer models are experimental. Since v1.2.2, Pearipherals recognises the USB-C (2024) Magic Trackpad and the 2017, 2021 and USB-C (2024) Magic Keyboards over Bluetooth. This is based on published device information and has not been tested on those models by the project, so battery readings or gestures may not work yet. If you own one, [tell us what happened](https://github.com/OnlineFix/Pearipherals/issues/new?template=compatibility_report.yml), working or not. The USB-C trackpad also needs a Windows touchpad driver that supports it: mac-precision-touchpad dates from 2021, before that trackpad existed, and we have not confirmed that it works. Wired USB input and Windows on ARM are not claimed as validated.
 
 ### Can I use three-finger gestures and change scrolling direction?
 
@@ -353,7 +353,7 @@ Pearipherals tries Apple Studio Display USB HID control, then DDC/CI for compati
 
 ### Why does Windows show an unknown publisher or block the EXE?
 
-The current v1.2.1 beta is unsigned, so Windows cannot verify its publisher. SmartScreen may warn and Smart App Control may block it without a per-app exception. Do not disable system-wide security protections. Public source and a SHA-256 checksum do not replace a trusted digital signature or guarantee safety.
+The current v1.2.2 beta is unsigned, so Windows cannot verify its publisher. SmartScreen may warn and Smart App Control may block it without a per-app exception. Do not disable system-wide security protections. Public source and a SHA-256 checksum do not replace a trusted digital signature or guarantee safety.
 
 ### Does Pearipherals collect data or require an account?
 

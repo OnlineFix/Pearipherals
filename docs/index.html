@@ -106,7 +106,7 @@
       <div>
         <h1 id="intro-title">Apple Magic Keyboard and Magic Trackpad&nbsp;2 for Windows</h1>
         <p class="pitch">Mac function keys, three-finger gestures and battery alerts for your Apple keyboard and trackpad. Free, open source, no account.</p>
-        <p class="get"><a class="button" href="https://github.com/OnlineFix/Pearipherals/releases/download/v1.2.1-unsigned/Pearipherals-1.2.1-unsigned.exe">Download for Windows <small>v1.2.1 unsigned beta, 19 MB</small></a> <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned">Release notes and checksum</a></p>
+        <p class="get"><a class="button" href="https://github.com/OnlineFix/Pearipherals/releases/download/v1.2.2-unsigned/Pearipherals-1.2.2-unsigned.exe">Download for Windows <small>v1.2.2 unsigned beta, 19 MB</small></a> <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.2-unsigned">Release notes and checksum</a></p>
         <p class="small"><strong>Unsigned beta:</strong> Windows can’t verify the publisher, so SmartScreen may warn and Smart App Control may block it. Don’t turn off Windows security to run it. <a href="#before">Read this before you download</a></p>
         <p class="small"><strong>Needs</strong> Windows 10/11 x64 and Bluetooth. The trackpad also needs a <a href="https://github.com/imbushuo/mac-precision-touchpad">separate free driver</a>. USB&#8209;C models aren’t confirmed yet.</p>
       </div>
@@ -134,10 +134,10 @@
       <p>Intended for <strong>Windows 10/11 x64</strong> with Apple Magic Keyboard and Magic Trackpad 2 over <strong>Bluetooth</strong>. Not every hardware revision or setup has been validated. USB-C models and Windows on ARM are not claimed as validated here.</p>
       <aside class="warning" aria-labelledby="unsigned-warning">
         <h3 id="unsigned-warning">This is an unsigned beta</h3>
-        <p>The v1.2.1 EXE has <strong>no Authenticode signature</strong>. Windows cannot verify its publisher. SmartScreen may warn; Smart App Control may block it without a per-app exception. <strong>Do not disable system-wide security protections to run it.</strong></p>
-        <p>The published binary was inspected and scanned, but was <strong>not separately hardware-tested</strong>. A clean scan does not guarantee safety. A SHA-256 checksum checks file integrity, not publisher identity or safety. Read the <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned">release notes and testing limits</a> before deciding whether to try it.</p>
+        <p>The v1.2.2 EXE has <strong>no Authenticode signature</strong>. Windows cannot verify its publisher. SmartScreen may warn; Smart App Control may block it without a per-app exception. <strong>Do not disable system-wide security protections to run it.</strong></p>
+        <p>The build is checked automatically before release, but <strong>newer Apple models have not been hardware-tested</strong>. A SHA-256 checksum checks file integrity, not publisher identity or safety. Read the <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.2-unsigned">release notes and testing limits</a> before deciding whether to try it.</p>
       </aside>
-      <p class="note">Pearipherals runs locally as a portable Windows app, without telemetry. The links on this page open the exact v1.2.1 beta. <a href="https://github.com/OnlineFix/Pearipherals/blob/main/CODE_SIGNING_POLICY.md">Code signing policy</a>.</p>
+      <p class="note">Pearipherals runs locally as a portable Windows app, without telemetry. The links on this page open the exact v1.2.2 beta. <a href="https://github.com/OnlineFix/Pearipherals/blob/main/CODE_SIGNING_POLICY.md">Code signing policy</a>.</p>
     </section>
 
     <section id="features" aria-labelledby="features-title">
@@ -159,12 +159,12 @@
       <h2 id="setup-title">Installation and first launch</h2>
       <ol>
         <li>Check the <a href="#before">Windows and Bluetooth hardware requirements</a>. For Magic Trackpad 2 pointer movement and two-finger scrolling, follow the <a href="https://github.com/imbushuo/mac-precision-touchpad">separate driver’s installation documentation</a>. Keyboard mappings, battery display and monitor controls do not require that trackpad driver.</li>
-        <li>Read the <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned">v1.2.1 unsigned release notes</a>, including the warning, checksum and testing limits. If your security policy blocks the app, do not weaken protections to proceed.</li>
+        <li>Read the <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.2-unsigned">v1.2.2 unsigned release notes</a>, including the warning, checksum and testing limits. If your security policy blocks the app, do not weaken protections to proceed.</li>
         <li>Keep the portable EXE in a persistent folder you control, such as <code>C:\Tools\Pearipherals</code>. When updating, back up the old EXE and its adjacent <code>pearipherals.json</code>, then quit the old instance before replacing files. Preserve the original touchpad-settings backup in that configuration.</li>
         <li>Launch only when ready: <strong>first launch enables autostart and applies touchpad settings</strong>, then explains those changes in a notification. The configuration and optional error log stay beside the EXE.</li>
         <li>Open <strong>About / status…</strong> from the tray to check the version, build identity and observed device state. Choose the function-key and gesture options you want. Keep your previous EXE and matching configuration backup until satisfied with an update.</li>
       </ol>
-      <p><a href="https://github.com/OnlineFix/Pearipherals/blob/main/README.md#download-and-quick-start">Complete quick start</a> · <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned">Update and rollback instructions</a></p>
+      <p><a href="https://github.com/OnlineFix/Pearipherals/blob/main/README.md#download-and-quick-start">Complete quick start</a> · <a href="https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.2-unsigned">Update and rollback instructions</a></p>
     </section>
 
     <section id="removal" aria-labelledby="removal-title">
@@ -200,13 +200,13 @@
         <dt>Does Pearipherals replace a Windows Magic Trackpad driver?</dt>
         <dd>No. It is a companion utility and does not bundle or replace mac-precision-touchpad. Install that driver separately for Magic Trackpad 2 pointer movement and two-finger scrolling. Keyboard mappings, battery display and monitor controls do not require the trackpad driver.</dd>
         <dt>Are USB-C models, wired USB and Windows on ARM supported?</dt>
-        <dd>Newer models are experimental. The code now recognises the USB-C (2024) Magic Trackpad and the 2017, 2021 and USB-C (2024) Magic Keyboards over Bluetooth, but this is not in the v1.2.1 download; it will be in the next beta. It is based on published device information and has not been tested on those models by the project, so battery readings or gestures may not work yet. If you own one, <a href="https://github.com/OnlineFix/Pearipherals/issues/new?template=compatibility_report.yml">tell us what happened</a>, working or not. The USB-C trackpad also needs a Windows touchpad driver that supports it: mac-precision-touchpad dates from 2021, before that trackpad existed, and we have not confirmed that it works. Wired USB input and Windows on ARM are not claimed as validated.</dd>
+        <dd>Newer models are experimental. Since v1.2.2, Pearipherals recognises the USB-C (2024) Magic Trackpad and the 2017, 2021 and USB-C (2024) Magic Keyboards over Bluetooth. This is based on published device information and has not been tested on those models by the project, so battery readings or gestures may not work yet. If you own one, <a href="https://github.com/OnlineFix/Pearipherals/issues/new?template=compatibility_report.yml">tell us what happened</a>, working or not. The USB-C trackpad also needs a Windows touchpad driver that supports it: mac-precision-touchpad dates from 2021, before that trackpad existed, and we have not confirmed that it works. Wired USB input and Windows on ARM are not claimed as validated.</dd>
         <dt>Can I use three-finger gestures and change scrolling direction?</dt>
         <dd>Choose Swipes for down to minimize, up to restore and left/right for Task View; choose Drag for three-finger dragging and text selection, or Off. The natural-scrolling toggle requires a trackpad reconnect or reboot. Four-finger gestures are not handled.</dd>
         <dt>Can I control Apple Studio Display brightness on Windows?</dt>
         <dd>Pearipherals tries Apple Studio Display USB HID control, then DDC/CI for compatible monitors, then GPU gamma-ramp dimming. Results depend on the display and connection. A video-only USB-C-to-DisplayPort cable carries no USB control data; gamma dimming is a software fallback, not native backlight control.</dd>
         <dt>Why does Windows show an unknown publisher or block the EXE?</dt>
-        <dd>The current v1.2.1 beta is unsigned, so Windows cannot verify its publisher. SmartScreen may warn and Smart App Control may block it without a per-app exception. Do not disable system-wide security protections. Public source and a SHA-256 checksum do not replace a trusted digital signature or guarantee safety.</dd>
+        <dd>The current v1.2.2 beta is unsigned, so Windows cannot verify its publisher. SmartScreen may warn and Smart App Control may block it without a per-app exception. Do not disable system-wide security protections. Public source and a SHA-256 checksum do not replace a trusted digital signature or guarantee safety.</dd>
         <dt>Does Pearipherals collect data or require an account?</dt>
         <dd>No account is required. The app has no telemetry or automatic uploads. Optional diagnostic reports are saved locally only when requested, for you to review before choosing to share them.</dd>
         <dt>How do I uninstall Pearipherals and undo its changes?</dt>
