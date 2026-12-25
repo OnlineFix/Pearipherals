@@ -642,6 +642,29 @@ class PackagingGateTests(unittest.TestCase):
         pyinstaller_at = workflow.index("pyinstaller")
         self.assertLess(manifest_at, pyinstaller_at)
 
+    def test_unsigned_build_is_checked_against_policy_before_upload(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        checks = workflow.split("- name: Verify unsigned executable policy", 1)
+        self.assertEqual(2, len(checks), "missing unsigned policy check")
+        built, rest = checks
+        self.assertIn("- name: Build unsigned Windows executable", built)
+        step, uploads = rest.split("- name: Upload clearly labeled unsigned", 1)
+
+        for required in (
+            "Get-AuthenticodeSignature",
+            "'NotSigned'",
+            "PE certificate table is not empty",
+            "$info.ProductVersion -ne $env:PEARIPHERALS_VERSION",
+            "$info.FileVersion -ne $env:PEARIPHERALS_VERSION",
+            "pearipherals-build.json",
+            "GITHUB_SHA",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, step)
+        # A tag or signed build must pass the same check: never conditional.
+        self.assertNotRegex(step, r"(?m)^\s+(?:if|continue-on-error):")
+        self.assertIn("path: dist/Pearipherals.exe", uploads)
+
     def test_frozen_build_bundles_the_manifest_as_one_file_data(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
 

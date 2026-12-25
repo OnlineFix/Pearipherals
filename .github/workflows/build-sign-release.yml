@@ -83,6 +83,42 @@ jobs:
         shell: pwsh
         run: Get-FileHash dist/Pearipherals.exe -Algorithm SHA256
 
+      # CODE_SIGNING_POLICY.md requires these checks before an unsigned build may
+      # be published. Running them here covers every build of this exact file.
+      - name: Verify unsigned executable policy
+        shell: pwsh
+        run: |
+          $exe = Get-Item dist/Pearipherals.exe
+          $signature = Get-AuthenticodeSignature $exe.FullName
+          if ($signature.Status -ne 'NotSigned') {
+            throw "Expected an unsigned executable, found: $($signature.Status)"
+          }
+          $bytes = [IO.File]::ReadAllBytes($exe.FullName)
+          $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+          if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x8664 -or
+              [BitConverter]::ToUInt16($bytes, $pe + 24) -ne 0x20B) {
+            throw 'Expected an x64 PE32+ executable'
+          }
+          # Data directory 4 (offset + size) is the certificate table.
+          $table = $pe + 24 + 112 + 4 * 8
+          if ([BitConverter]::ToUInt64($bytes, $table) -ne 0) {
+            throw 'PE certificate table is not empty'
+          }
+          $info = $exe.VersionInfo
+          if ($info.ProductName -ne 'Pearipherals' -or
+              $info.ProductVersion -ne $env:PEARIPHERALS_VERSION -or
+              $info.FileVersion -ne $env:PEARIPHERALS_VERSION -or
+              $info.OriginalFilename -ne 'Pearipherals.exe') {
+            throw "Unexpected executable metadata: $($info.ProductName) $($info.ProductVersion) $($info.FileVersion) $($info.OriginalFilename)"
+          }
+          $manifest = python -c "from PyInstaller.archive.readers import CArchiveReader; print(CArchiveReader('dist/Pearipherals.exe').extract('pearipherals-build.json').decode())" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or
+              $manifest.version -ne $env:PEARIPHERALS_VERSION -or
+              $manifest.build_id -ne "git:$env:GITHUB_SHA") {
+            throw 'Embedded build manifest does not match this source revision'
+          }
+          "Verified unsigned x64 build $($info.ProductVersion) of $($manifest.build_id), $($exe.Length) bytes"
+
       - name: Upload clearly labeled unsigned artifact for origin verification
         id: upload-unsigned
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
