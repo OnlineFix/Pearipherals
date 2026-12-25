@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import timezone
 import re
 
+from pearipherals_core import KEYBOARD_MODELS, TRACKPAD_MODELS
 from pearipherals_version import BuildIdentity
 
 
@@ -14,6 +15,7 @@ PRIVACY_NOTICE = (
     "raw configuration, registry data, logs, and network destinations. "
     "Pearipherals does not upload this report."
 )
+MODEL_NOT_SEEN = "not seen"
 SUPPORT_ENUMS = {
     "mode": frozenset(("source", "frozen")),
     "config_state": frozenset(("loaded", "missing", "recovery required", "unavailable")),
@@ -22,6 +24,13 @@ SUPPORT_ENUMS = {
     ),
     "trackpad_battery": frozenset(
         ("available", "not detected", "unavailable", "unsupported", "stale")
+    ),
+    # Public product names from the app's own table, never a hardware number.
+    "keyboard_model": frozenset(
+        (MODEL_NOT_SEEN, *(model.status_label for model in KEYBOARD_MODELS))
+    ),
+    "trackpad_model": frozenset(
+        (MODEL_NOT_SEEN, *(model.status_label for model in TRACKPAD_MODELS))
     ),
     # Conservative registration wording only: Pearipherals can observe that it
     # registered a Raw Input listener, never that a device is present or bound.
@@ -63,6 +72,8 @@ class SupportSnapshot:
     windows_build: str
     architecture: str
     config_state: str
+    keyboard_model: str
+    trackpad_model: str
     keyboard_battery: str
     trackpad_battery: str
     raw_input_state: str
@@ -92,6 +103,8 @@ def format_about(snapshot):
         f"(build {redact_support_text(snapshot.windows_build)}; "
         f"{redact_support_text(snapshot.architecture)})",
         f"Config: {snapshot.config_state}",
+        f"Keyboard model seen: {snapshot.keyboard_model}",
+        f"Trackpad model seen: {snapshot.trackpad_model}",
         f"Magic Keyboard battery path: {snapshot.keyboard_battery}",
         f"Magic Trackpad battery path: {snapshot.trackpad_battery}",
         f"AmtPtpHidFilter service: {snapshot.driver_state}",
@@ -177,6 +190,8 @@ def diagnostics_payload(snapshot, generated_at):
         },
         "state": {
             "config": snapshot.config_state,
+            "keyboard_model": snapshot.keyboard_model,
+            "trackpad_model": snapshot.trackpad_model,
             "keyboard_battery": snapshot.keyboard_battery,
             "trackpad_battery": snapshot.trackpad_battery,
             "driver": snapshot.driver_state,
@@ -215,6 +230,11 @@ def observe_version(config, current, save):
         config.update(before)
         raise
     return transition
+
+
+def model_state(model):
+    """Map a recognised Apple model, or None, to its fixed public label."""
+    return MODEL_NOT_SEEN if model is None else model.status_label
 
 
 def battery_state(result):

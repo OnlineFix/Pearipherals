@@ -118,12 +118,34 @@ it cannot guarantee a warning before a sleeping or disconnected device dies.
 - Windows 10 or Windows 11
 - Apple Magic Keyboard connected over Bluetooth
 - Apple Magic Trackpad 2 connected over Bluetooth
+- Newer models: see [which models are recognised](#which-models-are-recognised)
 - For trackpad pointer movement and two-finger scrolling, install the free,
   signed [mac-precision-touchpad](https://github.com/imbushuo/mac-precision-touchpad)
   driver once
 
 The keyboard mappings, battery display, and monitor controls do not require that
 trackpad driver.
+
+### Which models are recognised
+
+| Model | Status |
+|---|---|
+| Magic Keyboard (Lightning, 2015) | Supported |
+| Magic Trackpad 2 (Lightning) | Supported |
+| Magic Keyboard with Numeric Keypad (Lightning, 2017) | Experimental, next beta |
+| Magic Keyboard, with or without Touch ID (Lightning, 2021) | Experimental, next beta |
+| Magic Keyboard, with or without Touch ID (USB-C, 2024) | Experimental, next beta |
+| Magic Trackpad (USB-C, 2024) | Experimental, next beta |
+
+**Experimental** means the app recognises the model from published device
+information, but nobody on the project owns one to test. These models are not in
+the v1.2.1 download. When the next beta sees one, the tray menu shows **Your
+Apple device is new here: tell us if it works…**, which opens the compatibility
+report form. Nothing is sent unless you fill in the form yourself.
+
+Model recognition affects battery levels and trackpad gestures only. The Mac
+function row does not depend on it: Pearipherals handles F1-F12 from any
+connected keyboard.
 
 ## Download and quick start
 
@@ -192,7 +214,7 @@ it.
 
 - **About / status…** shows the exact version, the full build identity, whether
   this is a frozen or source build, your Windows version, and the current state
-  of the configuration file, battery paths, `AmtPtpHidFilter` service
+  of the configuration file, Apple model names, battery paths, `AmtPtpHidFilter` service
   registration, Raw Input listener, gesture mode, touchpad settings, scroll
   direction, autostart, and removal readiness. Every value is a fixed label. It
   reports what Pearipherals can currently observe — a sleeping Bluetooth device
@@ -319,7 +341,7 @@ No. It is a companion utility and does not bundle or replace mac-precision-touch
 
 ### Are USB-C models, wired USB and Windows on ARM supported?
 
-The documented setup is Bluetooth on Windows 10/11 x64. USB-C hardware revisions, wired USB input and Windows on ARM are not claimed as validated. Do not assume support from the Magic Keyboard or Magic Trackpad product name alone.
+Newer models are experimental. The code now recognises the USB-C (2024) Magic Trackpad and the 2017, 2021 and USB-C (2024) Magic Keyboards over Bluetooth, but this is not in the v1.2.1 download; it will be in the next beta. It is based on published device information and has not been tested on those models by the project, so battery readings or gestures may not work yet. If you own one, [tell us what happened](https://github.com/OnlineFix/Pearipherals/issues/new?template=compatibility_report.yml), working or not. The USB-C trackpad also needs a Windows touchpad driver that supports it: mac-precision-touchpad dates from 2021, before that trackpad existed, and we have not confirmed that it works. Wired USB input and Windows on ARM are not claimed as validated.
 
 ### Can I use three-finger gestures and change scrolling direction?
 

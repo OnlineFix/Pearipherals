@@ -39,8 +39,47 @@ def load_json_config(path, defaults):
     return {**defaults, **loaded}, "loaded"
 
 
-APPLE_MAGIC_TRACKPAD_PID = "pid&0265"
-APPLE_BLUETOOTH_PATH_VID = "vid&0001004c"
+APPLE_BLUETOOTH_VENDOR_ID = 0x004C
+APPLE_BLUETOOTH_PATH_VID = f"vid&0001{APPLE_BLUETOOTH_VENDOR_ID:04x}"
+
+
+@dataclass(frozen=True)
+class AppleDeviceModel:
+    """One Apple Bluetooth product, named by a fixed public label.
+
+    `experimental` means the product number is known but nobody on the project
+    has confirmed that model on real hardware.
+    """
+
+    product_id: int
+    label: str
+    experimental: bool = True
+
+    @property
+    def status_label(self):
+        return f"{self.label} - experimental" if self.experimental else self.label
+
+
+# Order is query order: the confirmed model stays first, so adding a newer one
+# never changes what an existing setup reads.
+KEYBOARD_MODELS = (
+    AppleDeviceModel(0x0267, "Magic Keyboard (Lightning, 2015)", experimental=False),
+    AppleDeviceModel(0x026C, "Magic Keyboard with Numeric Keypad (Lightning, 2017)"),
+    AppleDeviceModel(0x029C, "Magic Keyboard (Lightning, 2021)"),
+    AppleDeviceModel(0x029A, "Magic Keyboard with Touch ID (Lightning, 2021)"),
+    AppleDeviceModel(
+        0x029F, "Magic Keyboard with Touch ID and Numeric Keypad (Lightning, 2021)"
+    ),
+    AppleDeviceModel(0x0320, "Magic Keyboard (USB-C, 2024)"),
+    AppleDeviceModel(0x0321, "Magic Keyboard with Touch ID (USB-C, 2024)"),
+    AppleDeviceModel(
+        0x0322, "Magic Keyboard with Touch ID and Numeric Keypad (USB-C, 2024)"
+    ),
+)
+TRACKPAD_MODELS = (
+    AppleDeviceModel(0x0265, "Magic Trackpad 2 (Lightning)", experimental=False),
+    AppleDeviceModel(0x0324, "Magic Trackpad (USB-C, 2024)"),
+)
 
 
 def read_optional_value(read):
@@ -166,9 +205,11 @@ def save_json_atomic(path, data):
 
 
 def is_target_trackpad_path(device_path):
-    """Accept only the Apple Magic Trackpad 2 precision-touchpad interface."""
+    """Accept only a known Bluetooth Magic Trackpad precision-touchpad interface."""
     path = (device_path or "").lower()
-    return APPLE_MAGIC_TRACKPAD_PID in path and APPLE_BLUETOOTH_PATH_VID in path
+    return APPLE_BLUETOOTH_PATH_VID in path and any(
+        f"pid&{model.product_id:04x}" in path for model in TRACKPAD_MODELS
+    )
 
 
 @dataclass(frozen=True)
@@ -186,6 +227,10 @@ class BatterySnapshot:
     keyboard: BatteryResult
     trackpad: BatteryResult
     captured_at: float
+    # Last model seen since launch, or None. Independent of the battery result:
+    # a model can be present while its battery cannot be read.
+    keyboard_model: AppleDeviceModel | None = None
+    trackpad_model: AppleDeviceModel | None = None
 
 
 class BatterySnapshotStore:
@@ -285,7 +330,7 @@ def query_apple_battery(product_id, enumerate_devices, request_report):
     candidates = [
         device
         for device in (enumerate_devices() or [])
-        if device.get("vendor_id") == 0x004C
+        if device.get("vendor_id") == APPLE_BLUETOOTH_VENDOR_ID
         and device.get("product_id") == product_id
         and device.get("usage_page") == 0xFF00
         and device.get("usage") == 0x14
@@ -309,6 +354,31 @@ def query_apple_battery(product_id, enumerate_devices, request_report):
     if had_malformed_report and not had_query_failure:
         return BatteryResult("unsupported")
     return BatteryResult("unavailable")
+
+
+def query_model_battery(models, devices, request_report):
+    """Return (battery result, model) for one device family in table order.
+
+    The first readable battery wins. Otherwise the first model present is
+    returned with its own failure state, so support can tell "not connected"
+    apart from "connected, but the battery could not be read".
+    """
+    chosen, chosen_model = BatteryResult("not_detected"), None
+    present = {
+        device.get("product_id") for device in devices
+        if device.get("vendor_id") == APPLE_BLUETOOTH_VENDOR_ID
+    }
+    for model in models:
+        if model.product_id not in present:
+            continue
+        result = query_apple_battery(
+            model.product_id, lambda: devices, request_report
+        )
+        if result.status == "available":
+            return result, model
+        if chosen_model is None:
+            chosen, chosen_model = result, model
+    return chosen, chosen_model
 
 
 def format_battery_label(device_name, result):
@@ -336,9 +406,6 @@ def format_battery_label(device_name, result):
 class BatteryPoller:
     """Slow two-device battery poller with injected HID and timing seams."""
 
-    KEYBOARD_PID = 0x0267
-    TRACKPAD_PID = 0x0265
-
     def __init__(
         self,
         backend,
@@ -359,6 +426,7 @@ class BatteryPoller:
         self.failure_backoff = float(failure_backoff)
         self.stale_after = float(stale_after)
         self._last_valid = {}
+        self._last_model = {}
 
     def _with_stale_state(self, device, result, now):
         if result.status == "available":
@@ -380,16 +448,24 @@ class BatteryPoller:
         except Exception:
             keyboard = trackpad = BatteryResult("unavailable")
         else:
-            enumerate_cycle = lambda: devices
-            keyboard = query_apple_battery(
-                self.KEYBOARD_PID, enumerate_cycle, self.backend.request_report
+            keyboard, keyboard_model = query_model_battery(
+                KEYBOARD_MODELS, devices, self.backend.request_report
             )
-            trackpad = query_apple_battery(
-                self.TRACKPAD_PID, enumerate_cycle, self.backend.request_report
+            trackpad, trackpad_model = query_model_battery(
+                TRACKPAD_MODELS, devices, self.backend.request_report
             )
+            # A sleeping device disappears from Windows; keep its last model.
+            if keyboard_model is not None:
+                self._last_model["keyboard"] = keyboard_model
+            if trackpad_model is not None:
+                self._last_model["trackpad"] = trackpad_model
         keyboard = self._with_stale_state("keyboard", keyboard, now)
         trackpad = self._with_stale_state("trackpad", trackpad, now)
-        snapshot = BatterySnapshot(keyboard, trackpad, now)
+        snapshot = BatterySnapshot(
+            keyboard, trackpad, now,
+            keyboard_model=self._last_model.get("keyboard"),
+            trackpad_model=self._last_model.get("trackpad"),
+        )
         self.publish(snapshot)
         delay = (
             self.normal_interval

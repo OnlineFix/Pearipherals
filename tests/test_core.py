@@ -3003,6 +3003,7 @@ class SupportSnapshotCompositionTests(unittest.TestCase):
             SupportSnapshot,
             battery_state,
             classify_removal_readiness,
+            model_state,
         )
         from pearipherals_version import APP_VERSION, BuildIdentity
 
@@ -3020,6 +3021,7 @@ class SupportSnapshotCompositionTests(unittest.TestCase):
             "BuildIdentity": BuildIdentity,
             "APP_VERSION": APP_VERSION,
             "battery_state": battery_state,
+            "model_state": model_state,
             "classify_removal_readiness": classify_removal_readiness,
             "build_identity": lambda: BuildIdentity(APP_VERSION, "git:" + "a" * 40),
             "UNKNOWN_BUILD_ID": "git:" + "0" * 40,
@@ -3367,6 +3369,8 @@ class DiagnosticsExportTests(unittest.TestCase):
             windows_build="26100",
             architecture="AMD64",
             config_state="loaded",
+            keyboard_model="not seen",
+            trackpad_model="not seen",
             keyboard_battery="available",
             trackpad_battery="not detected",
             raw_input_state="listener registered",
@@ -3881,7 +3885,8 @@ class SupportLinkTests(unittest.TestCase):
             "https://github.com/OnlineFix/Pearipherals/issues/new/choose",
             constants["REPORT_URL"],
         )
-        for url in (constants["DOCS_URL"], constants["REPORT_URL"]):
+        for url in (constants["DOCS_URL"], constants["REPORT_URL"],
+                    constants["COMPATIBILITY_URL"]):
             with self.subTest(url=url):
                 self.assertTrue(url.startswith("https://"))
                 self.assertNotIn("{", url)
@@ -3924,6 +3929,9 @@ class SupportLinkTests(unittest.TestCase):
                 "DOCS_URL": "https://github.com/OnlineFix/Pearipherals#readme",
                 "REPORT_URL":
                     "https://github.com/OnlineFix/Pearipherals/issues/new/choose",
+                "COMPATIBILITY_URL":
+                    "https://github.com/OnlineFix/Pearipherals/issues/new"
+                    "?template=compatibility_report.yml",
             },
         )
 
@@ -3958,6 +3966,9 @@ class SupportLinkTests(unittest.TestCase):
                 "DOCS_URL": "https://github.com/OnlineFix/Pearipherals#readme",
                 "REPORT_URL":
                     "https://github.com/OnlineFix/Pearipherals/issues/new/choose",
+                "COMPATIBILITY_URL":
+                    "https://github.com/OnlineFix/Pearipherals/issues/new"
+                    "?template=compatibility_report.yml",
             },
         )
 
