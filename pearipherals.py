@@ -78,6 +78,7 @@ from pearipherals_support import (
     diagnostics_payload,
     format_about,
     format_removal_summary,
+    model_state,
     observe_version,
     perform_removal,
 )
@@ -109,6 +110,10 @@ UNKNOWN_BUILD_ID = "git:" + "0" * 40
 # here performs any network access on its own.
 DOCS_URL = "https://github.com/OnlineFix/Pearipherals#readme"
 REPORT_URL = "https://github.com/OnlineFix/Pearipherals/issues/new/choose"
+COMPATIBILITY_URL = (
+    "https://github.com/OnlineFix/Pearipherals/issues/new"
+    "?template=compatibility_report.yml"
+)
 MAGIC_EXTRA = 0xA99C0DE  # tag for our own injected events
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -2189,6 +2194,15 @@ def battery_menu_label(device):
     raise ValueError(f"unknown battery device: {device}")
 
 
+def experimental_model_seen():
+    """Whether a recognised but unconfirmed Apple model was seen since launch."""
+    snapshot = battery_snapshots.snapshot()
+    return any(
+        model is not None and model.experimental
+        for model in (snapshot.keyboard_model, snapshot.trackpad_model)
+    )
+
+
 def start_battery_worker():
     """Start isolated slow HID polling; never call pystray from this worker."""
     global battery_stop, battery_thread, battery_poller
@@ -2357,6 +2371,8 @@ def build_support_snapshot():
         windows_build=build,
         architecture=architecture,
         config_state="loaded" if CONFIG_RECOVERY_ERROR is None else "recovery required",
+        keyboard_model=model_state(battery.keyboard_model),
+        trackpad_model=model_state(battery.trackpad_model),
         keyboard_battery=battery_state(battery.keyboard),
         trackpad_battery=battery_state(battery.trackpad),
         raw_input_state=raw_input,
@@ -2423,11 +2439,12 @@ def on_about(icon, item):
 def open_support_link(url):
     """Open one of the fixed project URLs in the user's browser.
 
-    Only the exact DOCS_URL/REPORT_URL constants are accepted, so no computed,
-    user-supplied, or redirected destination can ever be launched. No network
+    Only the exact DOCS_URL/REPORT_URL/COMPATIBILITY_URL constants are accepted,
+    so no computed, user-supplied, or redirected destination can ever be
+    launched, and nothing about this PC is added to the address. No network
     access happens until this runs from an explicit tray click.
     """
-    if url not in (DOCS_URL, REPORT_URL):
+    if url not in (DOCS_URL, REPORT_URL, COMPATIBILITY_URL):
         append_error("Refused to open a link that is not a fixed project URL")
         return
     try:
@@ -2445,6 +2462,11 @@ def on_open_docs(icon, item):
 def on_report_problem(icon, item):
     """Explicit tray action; the browser opens only on this click."""
     open_support_link(REPORT_URL)
+
+
+def on_report_compatibility(icon, item):
+    """Explicit tray action; the browser opens only on this click."""
+    open_support_link(COMPATIBILITY_URL)
 
 
 def export_diagnostics(icon):
@@ -2898,6 +2920,12 @@ def main():
             pystray.MenuItem(
                 lambda item: battery_menu_label("trackpad"),
                 None, enabled=False),
+            # Newer models ship untested, so their owners get a direct way to
+            # say whether they work. Hidden for everyone else.
+            pystray.MenuItem(
+                "Your Apple device is new here: tell us if it works…",
+                on_report_compatibility,
+                visible=lambda item: experimental_model_seen()),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Touchpad settings", pystray.Menu(
                 pystray.MenuItem(

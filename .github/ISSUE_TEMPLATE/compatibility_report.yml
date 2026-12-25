@@ -35,10 +35,17 @@ body:
     id: device-model
     attributes:
       label: Apple device model
-      description: List the product family and visible model revision only. Do not include any serial number or device identifier.
+      description: If About / status in the tray shows "Keyboard model seen" and "Trackpad model seen", copy those two lines. Otherwise list the product family and visible model revision only. Do not include any serial number or device identifier.
       placeholder: "Magic Keyboard A2450 and Magic Trackpad 2 A1535"
     validations:
       required: true
+
+  - type: input
+    id: trackpad-driver
+    attributes:
+      label: Trackpad driver
+      description: Trackpad owners only. Which Windows touchpad driver did you install, and which version?
+      placeholder: "mac-precision-touchpad 2105-3979"
 
   - type: dropdown
     id: connection
