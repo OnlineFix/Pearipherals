@@ -15,8 +15,8 @@ body:
     id: pearipherals-version
     attributes:
       label: Pearipherals version
-      description: Use the About/version information, release name or source commit. State whether the EXE is an unsigned prerelease.
-      placeholder: "Current unsigned prerelease"
+      description: Use the About/version information, release name or source commit. State whether the EXE is an unsigned build.
+      placeholder: "Current unsigned beta"
     validations:
       required: true
 

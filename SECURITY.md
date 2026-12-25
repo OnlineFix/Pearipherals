@@ -6,7 +6,7 @@ Security fixes are considered for the current `main` branch and the newest publi
 
 | Version | Security support |
 |---|---|
-| `1.2.x` unsigned prerelease | Current |
+| `1.2.x` unsigned beta | Current |
 | `1.1` and older | No longer supported |
 
 If a report also affects an older version, please identify every version you have verified. Release executables may currently be unsigned; the absence of an Authenticode signature is documented in the [code-signing policy](CODE_SIGNING_POLICY.md) and is not, by itself, a vulnerability report.

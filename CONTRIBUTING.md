@@ -60,7 +60,7 @@ Pearipherals has no telemetry or automatic upload. Tests, issues and pull reques
 
 Contributors and ordinary pull requests **do not create or publish a release**, move a release tag, replace release assets or weaken signing checks. Local and pull-request builds are development artifacts.
 
-The current public v1.2 line is an explicitly unsigned prerelease. Never describe an unsigned binary as signed or trusted, and never advise disabling SmartScreen, Smart App Control, Defender or another system-wide protection. Official stable publication remains fail closed until trusted signing produces exactly one verified, timestamped artifact as described in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+The current public v1.2 line is an explicitly unsigned beta. Never describe an unsigned binary as signed or trusted, and never advise disabling SmartScreen, Smart App Control, Defender or another system-wide protection. Official stable publication remains fail closed until trusted signing produces exactly one verified, timestamped artifact as described in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## Commits and pull requests
 
