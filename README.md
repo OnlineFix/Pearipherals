@@ -1,34 +1,34 @@
 # Pearipherals: Apple Magic Keyboard and Magic Trackpad 2 for Windows
 
-**Pearipherals is a free, open-source Windows tray app for the Apple Magic
-Keyboard and Magic Trackpad 2. It adds Mac-style function keys, three-finger
-trackpad gestures, battery levels, natural scrolling, and display brightness
-controls in one portable EXE.**
+**Mac function keys, three-finger gestures and battery alerts for your Apple
+keyboard and trackpad on Windows. Free, open source, no account.**
 
 ## Try the v1.2.1 unsigned beta
 
-**[Download v1.2.1 for Windows (unsigned EXE)](https://github.com/OnlineFix/Pearipherals/releases/download/v1.2.1-unsigned/Pearipherals-1.2.1-unsigned.exe)**
-· [Release notes and SHA-256 checksum](https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned)
+### [⬇ Download Pearipherals for Windows](https://github.com/OnlineFix/Pearipherals/releases/download/v1.2.1-unsigned/Pearipherals-1.2.1-unsigned.exe)
 
-For **Windows 10/11 x64**, Apple Magic Keyboard and Magic Trackpad 2 over
-Bluetooth. Trackpad pointer movement and two-finger scrolling require the
-separately installed [mac-precision-touchpad driver](https://github.com/imbushuo/mac-precision-touchpad).
-Not every hardware revision or setup has been validated; see the release notes
-for testing limits.
+v1.2.1 unsigned EXE, 19 MB · [Release notes and SHA-256 checksum](https://github.com/OnlineFix/Pearipherals/releases/tag/v1.2.1-unsigned)
 
 > **Unsigned beta:** Windows cannot verify the publisher. SmartScreen may warn;
 > Smart App Control may block it without a per-app bypass. Do not disable
 > system-wide security protections to run it.
 > [Read the security warning](#windows-security-unsigned-builds-and-smart-app-control).
 
-[Official website](https://onlinefix.github.io/Pearipherals/) · [Quick start](#download-and-quick-start) · [Requirements](#supported-hardware-and-requirements) · [FAQ](#faq) · [Magic Utilities comparison](#pearipherals-and-magic-utilities) · [Removal guide](#uninstall)
+<img src="docs/social-preview.png" alt="Pearipherals beside its tray menu, with the Mac-style action for each key from F1 to F12">
 
-Use the versioned link above for this beta; GitHub's **Latest** release is still
-v1.1.
+**What you need:** Windows 10/11 x64, with an Apple Magic Keyboard or Magic
+Trackpad 2 over Bluetooth. Trackpad pointer movement and two-finger scrolling
+require the separately installed
+[mac-precision-touchpad driver](https://github.com/imbushuo/mac-precision-touchpad).
+Not every hardware revision or setup has been validated; see the release notes
+for testing limits.
+
+[Official website](https://onlinefix.github.io/Pearipherals/) · [Quick start](#download-and-quick-start) · [Requirements](#supported-hardware-and-requirements) · [FAQ](#faq) · [Magic Utilities comparison](#pearipherals-and-magic-utilities) · [Removal guide](#uninstall)
 
 ## Features
 
-<img src="docs/tray-menu.png" width="325" alt="Pearipherals tray menu showing keyboard controls, three-finger gestures and both battery levels">
+Pearipherals is one portable EXE that lives in the Windows tray. It also adds
+natural scrolling and display brightness controls.
 
 Right-click the tray icon to check both batteries or change a gesture. Already tried it? [Share what worked on your setup](https://github.com/OnlineFix/Pearipherals/issues/new?template=compatibility_report.yml) to help someone with the same hardware.
 
@@ -150,7 +150,7 @@ numbers, Bluetooth addresses, raw HID data, or other private information.
 
 ## Windows security, unsigned builds, and Smart App Control
 
-An **unsigned** prerelease has no Authenticode signature, so Windows cannot
+An **unsigned** release has no Authenticode signature, so Windows cannot
 verify its publisher identity. Windows may identify it as an unknown or
 untrusted publisher, Microsoft Defender SmartScreen may warn about it, and Smart
 App Control may block it completely. Smart App Control does not offer a per-app
@@ -167,7 +167,7 @@ The application was not accepted because Pearipherals is still new and does not
 yet have enough established public usage. We plan to apply again after the user
 base grows. Until trusted signing is available, every downloadable binary will
 be labeled accurately. New unsigned downloads published under this policy are
-GitHub prereleases accompanied by a SHA-256 checksum. The checksum can detect a
+labeled as unsigned and come with a SHA-256 checksum. The checksum can detect a
 file mismatch or corruption; it does not authenticate the publisher, establish
 that the program is safe, or substitute for a digital signature.
 

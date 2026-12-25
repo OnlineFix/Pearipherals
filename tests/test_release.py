@@ -26,6 +26,7 @@ BUILD_SCRIPT = ROOT / "build.bat"
 GITIGNORE = ROOT / ".gitignore"
 PRIVACY_POLICY = ROOT / "PRIVACY.md"
 README = ROOT / "README.md"
+WEBSITE = ROOT / "docs" / "index.html"
 COMPATIBILITY_REPORT_FORM = ISSUE_TEMPLATE_DIR / "compatibility_report.yml"
 TARGET_RELEASE_VERSION = "1.2.1"
 SPEC = importlib.util.spec_from_file_location("write_version_info", SCRIPT)
@@ -313,8 +314,8 @@ class RepositoryQualityTests(unittest.TestCase):
     def test_bug_form_uses_a_version_neutral_release_example(self):
         form = BUG_REPORT_FORM.read_text(encoding="utf-8").lower()
 
-        self.assertIn('placeholder: "current unsigned prerelease"', form)
-        self.assertNotIn("1.2.0 unsigned prerelease", form)
+        self.assertIn('placeholder: "current unsigned beta"', form)
+        self.assertNotIn("1.2.0 unsigned", form)
 
     def test_feature_form_captures_problem_scope_alternatives_and_safety(self):
         self.assertTrue(
@@ -505,6 +506,78 @@ class SupportDocumentationTests(unittest.TestCase):
         ignore = GITIGNORE.read_text(encoding="utf-8")
 
         self.assertRegex(ignore, r"(?m)^pearipherals-diagnostics\.json\s*$")
+
+
+class FirstImpressionTests(unittest.TestCase):
+    """The website and README must offer one current, honestly labeled download."""
+
+    DOWNLOAD = re.compile(
+        r"https://github\.com/OnlineFix/Pearipherals/releases/download/[^\s\"')]+\.exe"
+    )
+
+    def setUp(self):
+        self.site = WEBSITE.read_text(encoding="utf-8")
+        self.first_screen = self.site.split('<section class="intro"', 1)[1].split(
+            "</section>", 1
+        )[0]
+
+    def test_website_and_readme_offer_the_same_single_download(self):
+        site_links = set(self.DOWNLOAD.findall(self.site))
+        readme_links = set(self.DOWNLOAD.findall(README.read_text(encoding="utf-8")))
+
+        self.assertEqual(1, len(site_links))
+        self.assertEqual(site_links, readme_links)
+
+    def test_first_screen_has_a_download_button_and_a_picture(self):
+        self.assertRegex(self.first_screen, r'<a class="button" href="[^"]+\.exe">')
+        self.assertRegex(self.first_screen, r'<img [^>]*src="tray-menu\.png"')
+
+    def test_first_screen_warns_about_the_unsigned_build(self):
+        for required in (
+            "unsigned beta",
+            "can’t verify the publisher",
+            "SmartScreen",
+            "Smart App Control",
+            "Don’t turn off Windows security",
+            'href="#before"',
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, self.first_screen)
+        self.assertIn('<section id="before"', self.site)
+
+    def test_website_files_and_section_links_exist(self):
+        base = "https://onlinefix.github.io/Pearipherals/"
+        ids = re.findall(r'\bid="([^"]+)"', self.site)
+        self.assertEqual(len(ids), len(set(ids)))
+        for anchor in re.findall(r'href="#([^"]+)"', self.site):
+            with self.subTest(anchor=anchor):
+                self.assertIn(anchor, ids)
+        attributes = re.findall(r'(?:src|href|content)="([^"]+)"', self.site)
+        files = {
+            name for name in (value.replace(base, "") for value in attributes)
+            if re.fullmatch(r"[\w.-]+\.(?:png|ico)", name)
+        }
+        self.assertIn("social-preview.png", files)
+        for name in sorted(files):
+            with self.subTest(file=name):
+                self.assertTrue((WEBSITE.parent / name).is_file())
+
+
+class UnsignedReleasePolicyTests(unittest.TestCase):
+    def test_latest_may_be_unsigned_only_while_clearly_labeled(self):
+        policy = (ROOT / "CODE_SIGNING_POLICY.md").read_text(encoding="utf-8")
+        section = policy.split("## Unsigned releases", 1)[1].split("\n## ", 1)[0]
+
+        for required in (
+            "may be GitHub's **Latest** release",
+            "meets every requirement above",
+            "include `unsigned` in the tag, release title, release notes, and downloadable EXE filename",
+            "include a SHA-256 checksum",
+            "never describe the artifact as signed, trusted",
+            "never advise users to disable system-wide Windows security protections",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, section)
 
 
 class PackagingGateTests(unittest.TestCase):
